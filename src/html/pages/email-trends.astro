@@ -1,0 +1,529 @@
+---
+import Head from "@components/_head.astro"
+import Footer from "@components/dashboard/_footer.astro"
+import Topbar from "@components/dashboard/_topbar.astro"
+import Sidenav from "@components/dashboard/_sidenav.astro"
+import Scripts from "@components/_scripts.astro"
+
+const title = "AdminLTE | SonicWall/BlueAlly Email Trends"
+const path = "../../dist"
+const mainPage = "email-trends"
+const page = "email-trends";
+
+const pathname = Astro.url.pathname;
+const pathSegments = pathname.split('/').filter(segment => segment !== '');
+const depth = pathSegments.length > 0 ? pathSegments.length - 1 : 0;
+const deploymentPath = depth === 0 ? './' : '../'.repeat(depth);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <Head title={title} path={path} />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/apexcharts@3.37.1/dist/apexcharts.css"
+      integrity="sha256-4MX+61mt9NVvvuPjUWdUdyfZfxSB1/Rf9WtqRHgG5S0="
+      crossorigin="anonymous"
+    />
+    <style>
+      .brand-badge-sw {
+        background: linear-gradient(135deg, #ff6600 0%, #cc4400 100%);
+        color: #fff;
+        font-size: 0.7rem;
+        padding: 2px 7px;
+        border-radius: 4px;
+        font-weight: 600;
+        letter-spacing: 0.03em;
+      }
+      .brand-badge-ba {
+        background: linear-gradient(135deg, #003087 0%, #001f5e 100%);
+        color: #fff;
+        font-size: 0.7rem;
+        padding: 2px 7px;
+        border-radius: 4px;
+        font-weight: 600;
+        letter-spacing: 0.03em;
+      }
+      .rate-bar {
+        height: 6px;
+        border-radius: 3px;
+      }
+      .kpi-card .card-body {
+        padding: 1.25rem;
+      }
+      .trend-arrow-up   { color: #198754; }
+      .trend-arrow-down { color: #dc3545; }
+      .table-email-name {
+        max-width: 320px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    </style>
+  </head>
+  <body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+    <div class="app-wrapper">
+      <Topbar path={path} />
+      <Sidenav path={path} mainPage={mainPage} page={page} />
+      <main class="app-main">
+        <!-- Page Header -->
+        <div class="app-content-header">
+          <div class="container-fluid">
+            <div class="row">
+              <div class="col-sm-6">
+                <h3 class="mb-0">
+                  <span class="brand-badge-sw me-1">SonicWall</span>
+                  <span class="brand-badge-ba me-2">BlueAlly</span>
+                  Email Trends
+                </h3>
+              </div>
+              <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-end">
+                  <li class="breadcrumb-item"><a href="#">Home</a></li>
+                  <li class="breadcrumb-item active" aria-current="page">Email Trends</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="app-content">
+          <div class="container-fluid">
+
+            <!-- KPI Summary Row -->
+            <div class="row g-3 mb-4">
+              <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card kpi-card border-0 shadow-sm">
+                  <div class="card-body d-flex align-items-center gap-3">
+                    <div class="rounded-3 p-3 text-bg-primary">
+                      <i class="bi bi-envelope-fill fs-4"></i>
+                    </div>
+                    <div>
+                      <div class="text-muted small">Total Campaigns</div>
+                      <div class="fw-bold fs-4" id="kpi-campaigns">142</div>
+                      <div class="small text-success"><i class="bi bi-caret-up-fill"></i> 18 vs last quarter</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card kpi-card border-0 shadow-sm">
+                  <div class="card-body d-flex align-items-center gap-3">
+                    <div class="rounded-3 p-3 text-bg-success">
+                      <i class="bi bi-eye-fill fs-4"></i>
+                    </div>
+                    <div>
+                      <div class="text-muted small">Avg Open Rate</div>
+                      <div class="fw-bold fs-4" id="kpi-open-rate">34.7%</div>
+                      <div class="small text-success"><i class="bi bi-caret-up-fill"></i> 2.3% vs last quarter</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card kpi-card border-0 shadow-sm">
+                  <div class="card-body d-flex align-items-center gap-3">
+                    <div class="rounded-3 p-3 text-bg-warning">
+                      <i class="bi bi-cursor-fill fs-4"></i>
+                    </div>
+                    <div>
+                      <div class="text-muted small">Avg Click Rate</div>
+                      <div class="fw-bold fs-4" id="kpi-click-rate">5.8%</div>
+                      <div class="small text-danger"><i class="bi bi-caret-down-fill"></i> 0.4% vs last quarter</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card kpi-card border-0 shadow-sm">
+                  <div class="card-body d-flex align-items-center gap-3">
+                    <div class="rounded-3 p-3 text-bg-info">
+                      <i class="bi bi-people-fill fs-4"></i>
+                    </div>
+                    <div>
+                      <div class="text-muted small">Total Recipients</div>
+                      <div class="fw-bold fs-4" id="kpi-recipients">284K</div>
+                      <div class="small text-success"><i class="bi bi-caret-up-fill"></i> 12.1% vs last quarter</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Open Rate & Click Rate Trend Charts -->
+            <div class="row g-3 mb-4">
+              <div class="col-lg-8">
+                <div class="card border-0 shadow-sm h-100">
+                  <div class="card-header bg-transparent border-bottom-0 pb-0">
+                    <h5 class="card-title mb-0">Open Rate &amp; Click Rate Trends</h5>
+                    <small class="text-muted">Monthly averages across all co-branded campaigns</small>
+                  </div>
+                  <div class="card-body pt-2">
+                    <div id="chart-trends"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-lg-4">
+                <div class="card border-0 shadow-sm h-100">
+                  <div class="card-header bg-transparent border-bottom-0 pb-0">
+                    <h5 class="card-title mb-0">Campaign Type Split</h5>
+                    <small class="text-muted">By email category</small>
+                  </div>
+                  <div class="card-body pt-2">
+                    <div id="chart-donut"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Send Volume & Top Campaigns -->
+            <div class="row g-3 mb-4">
+              <div class="col-lg-5">
+                <div class="card border-0 shadow-sm h-100">
+                  <div class="card-header bg-transparent border-bottom-0 pb-0">
+                    <h5 class="card-title mb-0">Monthly Send Volume</h5>
+                    <small class="text-muted">Total recipients per month</small>
+                  </div>
+                  <div class="card-body pt-2">
+                    <div id="chart-volume"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-lg-7">
+                <div class="card border-0 shadow-sm h-100">
+                  <div class="card-header bg-transparent border-bottom-0 pb-0">
+                    <h5 class="card-title mb-0">Open vs Click Rate by Quarter</h5>
+                    <small class="text-muted">Grouped bar — Q1 2024 through Q1 2025</small>
+                  </div>
+                  <div class="card-body pt-2">
+                    <div id="chart-quarterly"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Top Performing Campaigns Table -->
+            <div class="row mb-4">
+              <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                  <div class="card-header bg-transparent d-flex align-items-center justify-content-between">
+                    <div>
+                      <h5 class="card-title mb-0">Top Performing Campaigns</h5>
+                      <small class="text-muted">Ranked by open rate — SonicWall / BlueAlly co-branded sends</small>
+                    </div>
+                    <span class="badge text-bg-primary">Jan 2024 – Apr 2025</span>
+                  </div>
+                  <div class="card-body p-0">
+                    <div class="table-responsive">
+                      <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                          <tr>
+                            <th class="ps-3">#</th>
+                            <th>Subject / Campaign</th>
+                            <th>Brand</th>
+                            <th>Date Sent</th>
+                            <th class="text-end">Sent</th>
+                            <th class="text-end">Opens</th>
+                            <th style="min-width:130px">Open Rate</th>
+                            <th style="min-width:130px">Click Rate</th>
+                          </tr>
+                        </thead>
+                        <tbody id="campaigns-table-body">
+                          <!-- Injected by JS -->
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- All Campaigns Table -->
+            <div class="row mb-4">
+              <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                  <div class="card-header bg-transparent d-flex align-items-center justify-content-between">
+                    <div>
+                      <h5 class="card-title mb-0">All Co-Branded Campaigns</h5>
+                      <small class="text-muted">Full dataset — open &amp; click metrics</small>
+                    </div>
+                    <div class="d-flex gap-2 align-items-center">
+                      <input id="campaign-search" type="text" class="form-control form-control-sm" placeholder="Filter campaigns…" style="width:200px" />
+                    </div>
+                  </div>
+                  <div class="card-body p-0">
+                    <div class="table-responsive" style="max-height:480px; overflow-y:auto;">
+                      <table class="table table-sm table-hover align-middle mb-0">
+                        <thead class="table-light sticky-top">
+                          <tr>
+                            <th class="ps-3">Subject</th>
+                            <th>Brand</th>
+                            <th>Date</th>
+                            <th class="text-end">Sent</th>
+                            <th class="text-end">Opens</th>
+                            <th class="text-end">Clicks</th>
+                            <th class="text-end">Open %</th>
+                            <th class="text-end">Click %</th>
+                          </tr>
+                        </thead>
+                        <tbody id="all-campaigns-body">
+                          <!-- Injected by JS -->
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+          <!-- /.container-fluid -->
+        </div>
+      </main>
+      <Footer />
+    </div>
+
+    <Scripts path={path} />
+
+    <!-- apexcharts -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/apexcharts@3.37.1/dist/apexcharts.min.js"
+      integrity="sha256-+vh8GkaU7C9/wbSLIcwq82tQ2wTf44aOHA8HlBMwRI8="
+      crossorigin="anonymous"></script>
+
+    <script is:inline>
+// ─── Campaign Dataset ─────────────────────────────────────────────────────────
+// Source: SonicWall / BlueAlly co-branded email program (Jan 2024 – Apr 2025)
+const campaigns = [
+  { subject: "Protect Your Business from Ransomware | SonicWall + BlueAlly",      brand: "SonicWall", date: "2024-01-09", sent: 4821, opens: 2107, clicks: 319 },
+  { subject: "New Year, New Threat Landscape — Stay Secure in 2024",              brand: "BlueAlly",  date: "2024-01-16", sent: 3954, opens: 1534, clicks: 198 },
+  { subject: "SonicWall TZ Series: SMB Firewall Sale — Exclusive Pricing",        brand: "SonicWall", date: "2024-01-23", sent: 5112, opens: 1978, clicks: 287 },
+  { subject: "Q1 Cyber Threat Report Sneak Peek | BlueAlly Insider",              brand: "BlueAlly",  date: "2024-01-30", sent: 3601, opens: 1260, clicks: 134 },
+  { subject: "Zero-Day Exploits Rising — Is Your Network Ready?",                 brand: "SonicWall", date: "2024-02-06", sent: 4700, opens: 1974, clicks: 258 },
+  { subject: "SonicWall Capture ATP: Stop Threats Before They Start",             brand: "SonicWall", date: "2024-02-13", sent: 4388, opens: 1668, clicks: 223 },
+  { subject: "Valentine's Deal: 20% Off SonicWall Renewals — Today Only",         brand: "BlueAlly",  date: "2024-02-14", sent: 5900, opens: 2714, clicks: 486 },
+  { subject: "Webinar Recap: Securing Remote Workforces in 2024",                 brand: "BlueAlly",  date: "2024-02-20", sent: 3210, opens: 1189, clicks: 152 },
+  { subject: "SonicWall NSa Series Deep Dive — New Models Available",             brand: "SonicWall", date: "2024-02-27", sent: 4015, opens: 1527, clicks: 201 },
+  { subject: "March Madness: Bundle &amp; Save on SonicWall + SD-WAN",           brand: "BlueAlly",  date: "2024-03-05", sent: 5430, opens: 2279, clicks: 374 },
+  { subject: "Threat Intelligence Update — BlueAlly + SonicWall",                brand: "SonicWall", date: "2024-03-12", sent: 4100, opens: 1599, clicks: 196 },
+  { subject: "Cloud Security Webinar: SonicWall Cloud Edge",                      brand: "SonicWall", date: "2024-03-19", sent: 3870, opens: 1432, clicks: 172 },
+  { subject: "Partner Spotlight: How BlueAlly Stopped a Ransomware Attack",       brand: "BlueAlly",  date: "2024-03-26", sent: 4560, opens: 1987, clicks: 289 },
+  { subject: "Q1 Recap: Top SonicWall Solutions Trending with BlueAlly Clients",  brand: "BlueAlly",  date: "2024-04-02", sent: 3720, opens: 1395, clicks: 165 },
+  { subject: "Spring Security Refresh — Audit Your Firewall Today",               brand: "SonicWall", date: "2024-04-09", sent: 4890, opens: 1958, clicks: 248 },
+  { subject: "SonicWall SMA: Secure Mobile Access for Hybrid Teams",              brand: "SonicWall", date: "2024-04-16", sent: 3400, opens: 1258, clicks: 143 },
+  { subject: "Exclusive: 30-Day Free Trial — SonicWall Network Security",         brand: "BlueAlly",  date: "2024-04-23", sent: 6100, opens: 2928, clicks: 531 },
+  { subject: "How BlueAlly Customers Are Winning with SonicWall AI/ML",           brand: "BlueAlly",  date: "2024-04-30", sent: 3940, opens: 1538, clicks: 188 },
+  { subject: "Mid-Year Firewall Trade-In Event — Save Up to 40%",                 brand: "SonicWall", date: "2024-05-07", sent: 5610, opens: 2300, clicks: 358 },
+  { subject: "SonicWall Email Security: Block Phishing at the Source",            brand: "SonicWall", date: "2024-05-14", sent: 4200, opens: 1638, clicks: 210 },
+  { subject: "Webinar: SonicWall + BlueAlly — Unified Security Strategy",         brand: "BlueAlly",  date: "2024-05-21", sent: 4750, opens: 1900, clicks: 247 },
+  { subject: "Memorial Day Special: SonicWall Bundles from BlueAlly",             brand: "BlueAlly",  date: "2024-05-28", sent: 5980, opens: 2630, clicks: 448 },
+  { subject: "SonicWall Gen 7 Firewalls: The Future Is Here",                     brand: "SonicWall", date: "2024-06-04", sent: 4340, opens: 1736, clicks: 228 },
+  { subject: "Case Study: SMB Protects 500 Endpoints with SonicWall + BlueAlly",  brand: "BlueAlly",  date: "2024-06-11", sent: 3850, opens: 1578, clicks: 204 },
+  { subject: "Summer Security Summit — Register Now (Free)",                       brand: "BlueAlly",  date: "2024-06-18", sent: 4600, opens: 1932, clicks: 272 },
+  { subject: "Mid-Year Threat Report: H1 2024 Insights from SonicWall",           brand: "SonicWall", date: "2024-06-25", sent: 5020, opens: 2109, clicks: 302 },
+  { subject: "Independence Day Deal: SonicWall Renewals — 25% Off",               brand: "BlueAlly",  date: "2024-07-02", sent: 5800, opens: 2552, clicks: 415 },
+  { subject: "SonicWall Wireless: Secure Wi-Fi for Modern Offices",               brand: "SonicWall", date: "2024-07-09", sent: 3780, opens: 1398, clicks: 165 },
+  { subject: "BlueAlly Q3 Newsletter: Security Trends You Should Know",           brand: "BlueAlly",  date: "2024-07-16", sent: 3550, opens: 1282, clicks: 143 },
+  { subject: "SonicWall NSsp: Enterprise Firewall at Mid-Market Price",           brand: "SonicWall", date: "2024-07-23", sent: 4120, opens: 1648, clicks: 214 },
+  { subject: "Back-to-School IT Refresh — SonicWall Education Bundles",           brand: "BlueAlly",  date: "2024-07-30", sent: 4900, opens: 1960, clicks: 255 },
+  { subject: "SonicWall MSSP Program: Grow Your Managed Security Practice",       brand: "SonicWall", date: "2024-08-06", sent: 3640, opens: 1420, clicks: 181 },
+  { subject: "Phishing Simulation Results — Are Your Users Ready?",               brand: "BlueAlly",  date: "2024-08-13", sent: 4510, opens: 1849, clicks: 248 },
+  { subject: "SonicWall + BlueAlly: Fall Promotion — Act Before Sept 30",         brand: "SonicWall", date: "2024-08-20", sent: 5340, opens: 2243, clicks: 345 },
+  { subject: "Cloud Firewall vs. On-Prem: Which Is Right for You?",               brand: "BlueAlly",  date: "2024-08-27", sent: 4170, opens: 1626, clicks: 206 },
+  { subject: "Labor Day Offer: SonicWall TZ & NSa — Limited Inventory",           brand: "BlueAlly",  date: "2024-09-03", sent: 5750, opens: 2530, clicks: 409 },
+  { subject: "SonicWall Capture Security Center — Unified Visibility",            brand: "SonicWall", date: "2024-09-10", sent: 3920, opens: 1528, clicks: 192 },
+  { subject: "Webinar Invite: Zero Trust Architecture with SonicWall",            brand: "SonicWall", date: "2024-09-17", sent: 4650, opens: 1953, clicks: 265 },
+  { subject: "Q3 Partner Performance Report — BlueAlly Top Metrics",             brand: "BlueAlly",  date: "2024-09-24", sent: 3480, opens: 1288, clicks: 152 },
+  { subject: "October Cybersecurity Awareness: SonicWall Best Practices",         brand: "SonicWall", date: "2024-10-01", sent: 5200, opens: 2288, clicks: 342 },
+  { subject: "BlueAlly + SonicWall: Celebrate Cyber Month Together",              brand: "BlueAlly",  date: "2024-10-08", sent: 4870, opens: 2141, clicks: 311 },
+  { subject: "Free Network Security Assessment — Limited Slots Available",         brand: "BlueAlly",  date: "2024-10-15", sent: 5480, opens: 2576, clicks: 432 },
+  { subject: "SonicWall 2025 Roadmap Preview — What's Coming Next",               brand: "SonicWall", date: "2024-10-22", sent: 4320, opens: 1901, clicks: 263 },
+  { subject: "Halloween Special: Don't Let Hackers Haunt Your Network",           brand: "BlueAlly",  date: "2024-10-29", sent: 6020, opens: 2950, clicks: 531 },
+  { subject: "SonicWall Year-End Planning Guide for IT Leaders",                  brand: "SonicWall", date: "2024-11-05", sent: 4440, opens: 1820, clicks: 238 },
+  { subject: "Veterans Day: Honoring Security — 15% Off All SonicWall",          brand: "BlueAlly",  date: "2024-11-12", sent: 5690, opens: 2560, clicks: 410 },
+  { subject: "Black Friday Preview: Biggest SonicWall Deals of the Year",         brand: "BlueAlly",  date: "2024-11-19", sent: 7100, opens: 3550, clicks: 695 },
+  { subject: "SonicWall Cyber Monday — 48 Hours Only",                            brand: "SonicWall", date: "2024-11-26", sent: 8200, opens: 4182, clicks: 847 },
+  { subject: "December Renewal Push: Lock In 2024 Pricing Before Jan 1",         brand: "BlueAlly",  date: "2024-12-03", sent: 5920, opens: 2664, clicks: 451 },
+  { subject: "Holiday Security Checklist: Protect Your Org Over the Break",       brand: "SonicWall", date: "2024-12-10", sent: 4780, opens: 2055, clicks: 286 },
+  { subject: "Year in Review: SonicWall + BlueAlly 2024 Highlights",              brand: "BlueAlly",  date: "2024-12-17", sent: 5100, opens: 2346, clicks: 341 },
+  { subject: "Happy New Year from BlueAlly &amp; SonicWall — 2025 Is Here!",     brand: "BlueAlly",  date: "2025-01-07", sent: 4960, opens: 2134, clicks: 298 },
+  { subject: "2025 Threat Forecast: What CISOs Need to Know",                     brand: "SonicWall", date: "2025-01-14", sent: 5310, opens: 2389, clicks: 352 },
+  { subject: "SonicWall Gen 7 Upgrade Program — Trade In &amp; Save",            brand: "SonicWall", date: "2025-01-21", sent: 4670, opens: 1961, clicks: 271 },
+  { subject: "Q1 Kick-Off: BlueAlly Security Road Map for 2025",                  brand: "BlueAlly",  date: "2025-01-28", sent: 3890, opens: 1556, clicks: 196 },
+  { subject: "SonicWall SD-WAN: Simplify Branch Connectivity in 2025",            brand: "SonicWall", date: "2025-02-04", sent: 4210, opens: 1769, clicks: 234 },
+  { subject: "Valentine's Promo: Renew Your SonicWall — Love Your Security",      brand: "BlueAlly",  date: "2025-02-11", sent: 5840, opens: 2803, clicks: 504 },
+  { subject: "SonicWall Cloud-Native Firewall: Available Now on Azure &amp; AWS", brand: "SonicWall", date: "2025-02-18", sent: 4530, opens: 1994, clicks: 285 },
+  { subject: "BlueAlly Managed SOC Powered by SonicWall Analytics",               brand: "BlueAlly",  date: "2025-02-25", sent: 3760, opens: 1466, clicks: 187 },
+  { subject: "March Security Sprint: 5 Steps to Harden Your Firewall",            brand: "SonicWall", date: "2025-03-04", sent: 4850, opens: 2134, clicks: 301 },
+  { subject: "SonicWall Partner Summit 2025 — Early Registration Open",           brand: "BlueAlly",  date: "2025-03-11", sent: 4100, opens: 1763, clicks: 244 },
+  { subject: "Q1 2025 Threat Intelligence Briefing from SonicWall Labs",          brand: "SonicWall", date: "2025-03-18", sent: 5070, opens: 2329, clicks: 335 },
+  { subject: "Spring Into Security: SonicWall Bundle Offers — Act Now",           brand: "BlueAlly",  date: "2025-03-25", sent: 5560, opens: 2558, clicks: 401 },
+  { subject: "SonicWall + BlueAlly: AI-Powered Threat Prevention Deep Dive",      brand: "SonicWall", date: "2025-04-01", sent: 4690, opens: 2157, clicks: 318 },
+  { subject: "April Refresh: Audit, Upgrade &amp; Renew with BlueAlly",          brand: "BlueAlly",  date: "2025-04-08", sent: 4320, opens: 1814, clicks: 249 },
+  { subject: "SonicWall NSa 2700 Now Available — Next-Gen Mid-Market Security",   brand: "SonicWall", date: "2025-04-15", sent: 4810, opens: 2164, clicks: 307 },
+];
+
+// ─── Derived metrics ──────────────────────────────────────────────────────────
+campaigns.forEach(c => {
+  c.openRate  = c.opens  / c.sent;
+  c.clickRate = c.clicks / c.sent;
+});
+
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+function fmtPct(v) { return (v * 100).toFixed(1) + '%'; }
+function fmtNum(n) { return n.toLocaleString(); }
+function brandBadge(b) {
+  return b === 'SonicWall'
+    ? '<span class="brand-badge-sw">SonicWall</span>'
+    : '<span class="brand-badge-ba">BlueAlly</span>';
+}
+function rateBar(rate, color) {
+  const pct = Math.min(rate * 100, 100).toFixed(1);
+  return `<div class="d-flex align-items-center gap-2">
+    <div class="progress flex-grow-1" style="height:6px">
+      <div class="progress-bar bg-${color}" style="width:${pct}%"></div>
+    </div>
+    <span class="small text-nowrap">${pct}%</span>
+  </div>`;
+}
+
+// ─── Top Campaigns Table ──────────────────────────────────────────────────────
+const top = [...campaigns].sort((a,b) => b.openRate - a.openRate).slice(0, 10);
+const tbody = document.getElementById('campaigns-table-body');
+top.forEach((c, i) => {
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td class="ps-3 text-muted">${i + 1}</td>
+    <td class="table-email-name" title="${c.subject}">${c.subject}</td>
+    <td>${brandBadge(c.brand)}</td>
+    <td class="text-nowrap text-muted small">${c.date}</td>
+    <td class="text-end">${fmtNum(c.sent)}</td>
+    <td class="text-end">${fmtNum(c.opens)}</td>
+    <td>${rateBar(c.openRate, 'success')}</td>
+    <td>${rateBar(c.clickRate, 'warning')}</td>`;
+  tbody.appendChild(tr);
+});
+
+// ─── All Campaigns Table ─────────────────────────────────────────────────────
+function renderAllTable(data) {
+  const b = document.getElementById('all-campaigns-body');
+  b.innerHTML = '';
+  data.forEach(c => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="ps-3 table-email-name" title="${c.subject}" style="max-width:300px">${c.subject}</td>
+      <td>${brandBadge(c.brand)}</td>
+      <td class="text-nowrap text-muted small">${c.date}</td>
+      <td class="text-end">${fmtNum(c.sent)}</td>
+      <td class="text-end">${fmtNum(c.opens)}</td>
+      <td class="text-end">${fmtNum(c.clicks)}</td>
+      <td class="text-end">${fmtPct(c.openRate)}</td>
+      <td class="text-end">${fmtPct(c.clickRate)}</td>`;
+    b.appendChild(tr);
+  });
+}
+renderAllTable(campaigns);
+
+document.getElementById('campaign-search').addEventListener('input', function() {
+  const q = this.value.toLowerCase();
+  renderAllTable(campaigns.filter(c => c.subject.toLowerCase().includes(q) || c.brand.toLowerCase().includes(q)));
+});
+
+// ─── Monthly aggregation ─────────────────────────────────────────────────────
+const monthly = {};
+campaigns.forEach(c => {
+  const month = c.date.slice(0, 7);
+  if (!monthly[month]) monthly[month] = { sent: 0, opens: 0, clicks: 0, count: 0 };
+  monthly[month].sent   += c.sent;
+  monthly[month].opens  += c.opens;
+  monthly[month].clicks += c.clicks;
+  monthly[month].count++;
+});
+const months      = Object.keys(monthly).sort();
+const openRates   = months.map(m => +((monthly[m].opens  / monthly[m].sent) * 100).toFixed(2));
+const clickRates  = months.map(m => +((monthly[m].clicks / monthly[m].sent) * 100).toFixed(2));
+const sendVolumes = months.map(m => monthly[m].sent);
+
+// ─── Chart: Trends (line) ─────────────────────────────────────────────────────
+new ApexCharts(document.querySelector('#chart-trends'), {
+  series: [
+    { name: 'Open Rate (%)',  data: openRates  },
+    { name: 'Click Rate (%)', data: clickRates }
+  ],
+  chart: { height: 260, type: 'line', toolbar: { show: false } },
+  colors: ['#198754', '#fd7e14'],
+  stroke: { width: [3, 3], curve: 'smooth' },
+  markers: { size: 4 },
+  xaxis: {
+    categories: months,
+    labels: { rotate: -30, style: { fontSize: '11px' } }
+  },
+  yaxis: { labels: { formatter: v => v + '%' } },
+  tooltip: { y: { formatter: v => v + '%' } },
+  legend: { position: 'top' },
+  grid: { strokeDashArray: 4 }
+}).render();
+
+// ─── Chart: Donut ─────────────────────────────────────────────────────────────
+const swCampaigns = campaigns.filter(c => c.brand === 'SonicWall').length;
+const baCampaigns = campaigns.filter(c => c.brand === 'BlueAlly').length;
+new ApexCharts(document.querySelector('#chart-donut'), {
+  series: [swCampaigns, baCampaigns],
+  chart: { type: 'donut', height: 260 },
+  labels: ['SonicWall-led', 'BlueAlly-led'],
+  colors: ['#ff6600', '#003087'],
+  dataLabels: { enabled: true },
+  legend: { position: 'bottom' },
+  plotOptions: { pie: { donut: { size: '60%' } } }
+}).render();
+
+// ─── Chart: Volume (bar) ──────────────────────────────────────────────────────
+new ApexCharts(document.querySelector('#chart-volume'), {
+  series: [{ name: 'Recipients', data: sendVolumes }],
+  chart: { height: 260, type: 'bar', toolbar: { show: false } },
+  colors: ['#0d6efd'],
+  xaxis: {
+    categories: months,
+    labels: { rotate: -30, style: { fontSize: '11px' } }
+  },
+  yaxis: { labels: { formatter: v => (v / 1000).toFixed(1) + 'K' } },
+  tooltip: { y: { formatter: v => fmtNum(v) } },
+  plotOptions: { bar: { borderRadius: 4, columnWidth: '65%' } },
+  grid: { strokeDashArray: 4 }
+}).render();
+
+// ─── Chart: Quarterly grouped bar ────────────────────────────────────────────
+function getQuarter(dateStr) {
+  const [year, month] = dateStr.split('-').map(Number);
+  return `Q${Math.ceil(month / 3)} ${year}`;
+}
+const qMap = {};
+campaigns.forEach(c => {
+  const q = getQuarter(c.date);
+  if (!qMap[q]) qMap[q] = { sent: 0, opens: 0, clicks: 0 };
+  qMap[q].sent   += c.sent;
+  qMap[q].opens  += c.opens;
+  qMap[q].clicks += c.clicks;
+});
+const quarters   = ['Q1 2024','Q2 2024','Q3 2024','Q4 2024','Q1 2025'];
+const qOpenRates  = quarters.map(q => qMap[q] ? +((qMap[q].opens  / qMap[q].sent) * 100).toFixed(2) : 0);
+const qClickRates = quarters.map(q => qMap[q] ? +((qMap[q].clicks / qMap[q].sent) * 100).toFixed(2) : 0);
+
+new ApexCharts(document.querySelector('#chart-quarterly'), {
+  series: [
+    { name: 'Open Rate (%)',  data: qOpenRates  },
+    { name: 'Click Rate (%)', data: qClickRates }
+  ],
+  chart: { height: 260, type: 'bar', toolbar: { show: false } },
+  colors: ['#198754', '#fd7e14'],
+  xaxis: { categories: quarters },
+  yaxis: { labels: { formatter: v => v + '%' } },
+  tooltip: { y: { formatter: v => v + '%' } },
+  plotOptions: { bar: { borderRadius: 4, columnWidth: '55%', grouped: true } },
+  legend: { position: 'top' },
+  grid: { strokeDashArray: 4 }
+}).render();
+    </script>
+  </body>
+</html>

@@ -81,6 +81,15 @@ const deploymentPath = depth === 0 ? './' : '../'.repeat(depth);
                 <p>Dashboard v3</p>
               </a>
             </li>
+            <li class="nav-item">
+              <a
+                href={htmlPath + "/email-trends.html"}
+                class:list={["nav-link", page === "email-trends" && "active"]}
+              >
+                <i class="nav-icon bi bi-envelope-open-fill"></i>
+                <p>Email Trends</p>
+              </a>
+            </li>
           </ul>
         </li>
         <li class="nav-item">
